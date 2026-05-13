@@ -1,0 +1,22 @@
+name: aadevsecops-ci
+on:
+  pull_request:
+  push:
+    branches: [ main, qa, develop ]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  local-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate AI origin metadata exists
+        run: |
+          test -f .ai/origin.json || (echo "Missing .ai/origin.json" && exit 1)
+      - name: Run gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
